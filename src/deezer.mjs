@@ -406,7 +406,7 @@ export class DeezerClient {
         state: "failed",
         error: arl
           ? "Deezer no aceptó el ARL. Vuelve a copiar la cookie arl de tu sesión web."
-          : "Pega tu cookie arl en Configurar, DEEZER_ARL o config.json del plugin.",
+          : "Reproducir exige una cuenta Deezer: gratis para MP3 128; plan con HQ para MP3 320 y lossless/Premium para FLAC. Pega tu cookie arl en Configurar, DEEZER_ARL o config.json.",
       };
     } catch {
       return {

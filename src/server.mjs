@@ -8,7 +8,9 @@ import {
   loadOrCreateSidecarToken,
   pluginDataDir,
   resolveArl,
+  saveStoredArl,
 } from "./config.mjs";
+import { captureInTemporaryBrowser } from "@ciacco/provider-kit/browser-login";
 import { DeezerClient, DeezerError } from "./deezer.mjs";
 import { StreamRegistry } from "./streams.mjs";
 
@@ -82,6 +84,60 @@ export function createPluginServer(options = {}) {
     options.registry ||
     new StreamRegistry({ client, origin, fetch: options.fetch });
   const expectedHost = new URL(origin).host;
+  let browserLogin = null;
+  let capturedArl = null;
+
+  async function startBrowserLogin() {
+    if (browserLogin?.state === "pending") return browserLogin;
+    browserLogin = { state: "pending" };
+    captureInTemporaryBrowser({
+      url: "https://www.deezer.com/login",
+      inspect: ({ cookies }) => {
+        const cookie = cookies.find((entry) => {
+          const domain = String(entry.domain || "").replace(/^\./, "");
+          return entry.name === "arl" && domain.endsWith("deezer.com");
+        });
+        return cookie?.value || null;
+      },
+      timeoutMs: 300_000,
+    })
+      .then((arl) => {
+        if (typeof arl !== "string" || arl.length < 32) {
+          throw new Error("Deezer no entregó una cookie arl válida.");
+        }
+        saveStoredArl(dataDir, arl);
+        capturedArl = arl;
+        browserLogin = { state: "done" };
+      })
+      .catch((error) => {
+        browserLogin = {
+          state: "failed",
+          error: error instanceof Error ? error.message : "No se pudo iniciar sesión en Deezer.",
+        };
+      });
+    return browserLogin;
+  }
+
+  function browserStatus() {
+    if (browserLogin?.state === "pending") {
+      return {
+        authenticated: false,
+        libraryImportAvailable: false,
+        method: "browser",
+        state: "pending",
+      };
+    }
+    if (browserLogin?.state === "failed") {
+      return {
+        authenticated: false,
+        libraryImportAvailable: false,
+        method: "browser",
+        state: "failed",
+        error: browserLogin.error,
+      };
+    }
+    return null;
+  }
 
   return createHttpServer(async (request, response) => {
     try {
@@ -101,7 +157,7 @@ export function createPluginServer(options = {}) {
       }
 
       const method = request.method || "GET";
-      const arl = resolveArl(request, sidecarToken, dataDir).arl;
+      const arl = capturedArl || resolveArl(request, sidecarToken, dataDir).arl;
       const route = segments.slice(1);
 
       if (route.length === 1 && route[0] === "health") {
@@ -199,6 +255,8 @@ export function createPluginServer(options = {}) {
 
       if (route.length === 2 && route[0] === "auth" && route[1] === "status") {
         if (method !== "GET") return methodNotAllowed(response, "GET");
+        const pending = browserStatus();
+        if (pending) return sendJson(response, 200, pending);
         sendJson(response, 200, await client.authStatus(arl));
         return;
       }
@@ -206,7 +264,18 @@ export function createPluginServer(options = {}) {
       if (route.length === 2 && route[0] === "auth" && route[1] === "device") {
         if (method !== "POST") return methodNotAllowed(response, "POST");
         await readJsonBody(request);
-        sendJson(response, 200, await client.authStatus(arl));
+        if (browserLogin?.state === "pending") {
+          sendJson(response, 200, browserStatus());
+          return;
+        }
+        if (browserLogin?.state === "failed") browserLogin = null;
+        const current = await client.authStatus(arl);
+        if (current.authenticated) {
+          sendJson(response, 200, current);
+          return;
+        }
+        await startBrowserLogin();
+        sendJson(response, 200, browserStatus());
         return;
       }
 

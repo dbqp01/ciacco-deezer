@@ -39,20 +39,22 @@ En Ciacco:
    manifiesto lo instala apagado; el sidecar debe quedar ejecutándose en su
    propia terminal porque este ejemplo local no declara artefactos remotos
    gestionados.
-2. Consigue la cookie `arl` de una sesión web propia de Deezer: inicia sesión,
-   abre las herramientas del navegador, ve a cookies de `deezer.com` y copia
-   `arl` (suele tener alrededor de 200 caracteres).
-3. En **Configurar** del plugin, pega el ARL en el campo `token` (se guarda como
-   secreto) o define `DEEZER_ARL` antes de arrancar el sidecar. También puedes
-   guardarlo en `<directorio de datos del plugin>/config.json` con
-   `scripts/configure.mjs`.
-4. Vuelve a activar el plugin. La búsqueda, Inicio y los detalles funcionan sin
-   ARL; reproducir y descargar lo necesitan.
+2. Pulsa **Conectar cuenta**. El sidecar abre una ventana temporal de Brave
+   (o Edge/Chrome si Brave no está) con un perfil aislado; inicia sesión en
+   Deezer y, al terminar, el sidecar captura la cookie `arl` mediante el
+   protocolo de desarrollo local y la guarda como secreto. La ventana se cierra
+   y el perfil temporal se borra.
+3. La búsqueda, Inicio y los detalles funcionan sin cuenta. Para reproducir o
+   descargar hace falta la cuenta: gratuita para MP3 128, plan con HQ para MP3
+   320 y plan lossless/Premium para FLAC. Si el navegador no se abre, el campo
+   avanzado **ARL de Deezer** acepta el valor manual o `DEEZER_ARL`.
+4. Vuelve a activar el plugin después de conectar. El ARL manual también se
+   puede guardar con `scripts/configure.mjs`.
 
 El `token` configurado en Ciacco es el ARL de Deezer. Ciacco lo envía sólo al
 sidecar de loopback; el sidecar no lo registra ni lo devuelve en respuestas.
 Si el campo está vacío, Ciacco usa la credencial generada para el sidecar y el
-ARL se toma de `DEEZER_ARL` o `config.json`.
+ARL se toma del navegador capturado, `DEEZER_ARL` o `config.json`.
 
 Para guardar el ARL en disco sin dejarlo en el historial:
 
@@ -97,8 +99,10 @@ No se copió código GPL de Deemix. El único código de terceros vendorizado es
 - Es un conector no oficial: Deezer puede cambiar endpoints, cookies o límites
   sin avisar. No se garantiza disponibilidad geográfica ni derechos de cada
   grabación.
-- Una cuenta gratuita no autoriza FLAC/320; el plugin devuelve la calidad
-  efectiva en vez de etiquetar como lossless algo que no lo es.
+- Para reproducir o descargar hace falta una cuenta Deezer. La cuenta gratuita
+  sirve para MP3 128 completo; MP3 320 requiere un plan con HQ y FLAC requiere
+  un plan lossless (Premium/HiFi o equivalente según el país). El plugin devuelve
+  la calidad efectiva en vez de etiquetar como lossless algo que no lo es.
 - Las importaciones de playlists, Me gusta y artistas seguidos usan endpoints
   internos de la sesión web y están cubiertas por pruebas de contrato, no por
   una cuenta real en este cambio.

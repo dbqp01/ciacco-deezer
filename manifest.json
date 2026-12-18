@@ -29,13 +29,13 @@
   "configSchema": [
     {
       "key": "token",
-      "label": "ARL de Deezer (opcional)",
+      "label": "ARL de Deezer (solo si falla Conectar cuenta)",
       "type": "string",
       "required": false,
       "secret": true
     }
   ],
-  "description": "Conector comunitario no oficial: catálogo público, streaming y descarga con tu cuenta Deezer mediante ARL.",
+  "description": "Conector comunitario no oficial. Catálogo público; para reproducir y descargar exige tu ARL de Deezer. Cuenta gratuita: MP3 128; planes de pago con HQ para MP3 320 y lossless/Premium para FLAC según país.",
   "author": "Comunidad de Ciacco",
   "license": "MIT",
   "accentColor": "#A238FF",
