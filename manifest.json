@@ -39,5 +39,17 @@
   "author": "Comunidad de Ciacco",
   "license": "MIT",
   "accentColor": "#A238FF",
+  "service": {
+    "artifacts": [
+      {
+        "url": "https://github.com/dbqp01/ciacco-deezer/releases/download/v0.1.0/ciacco-deezer.exe",
+        "sha256": "afbb8ae5b2b3fdaa4bac0b87b9b38295c992ada52d850ba87b5f47248a6eca58",
+        "file": "ciacco-deezer.exe"
+      }
+    ],
+    "executable": "ciacco-deezer.exe",
+    "args": [],
+    "startupTimeoutMs": 20000
+  },
   "defaultEnabled": false
 }
