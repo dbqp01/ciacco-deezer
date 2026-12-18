@@ -1,0 +1,43 @@
+{
+  "id": "deezer",
+  "name": "Deezer (comunitario)",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "runtime": "http",
+  "endpoint": "http://127.0.0.1:7397",
+  "capabilities": [
+    "health",
+    "home",
+    "search",
+    "stream",
+    "download",
+    "lyrics",
+    "import_playlists",
+    "import_likes",
+    "import_subscriptions",
+    "auth"
+  ],
+  "lossless": true,
+  "allowedDomains": [
+    "api.deezer.com",
+    "www.deezer.com",
+    "media.deezer.com",
+    "cdn-images.deezer.com",
+    "*.dzcdn.net"
+  ],
+  "allowLocalhost": true,
+  "configSchema": [
+    {
+      "key": "token",
+      "label": "ARL de Deezer (opcional)",
+      "type": "string",
+      "required": false,
+      "secret": true
+    }
+  ],
+  "description": "Conector comunitario no oficial: catálogo público, streaming y descarga con tu cuenta Deezer mediante ARL.",
+  "author": "Comunidad de Ciacco",
+  "license": "MIT",
+  "accentColor": "#A238FF",
+  "defaultEnabled": false
+}

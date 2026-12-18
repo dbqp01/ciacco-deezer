@@ -1,0 +1,9 @@
+ciacco-deezer
+
+Separate community sidecar for Ciacco, licensed MIT (see LICENSE). Ciacco core
+remains MIT and does not link provider code.
+
+The stream format and key derivation were checked against
+kmille/deezer-downloader (MIT) and bambanah/deemix (GPL-3.0); no GPL source was
+copied into this repository. egoroof-blowfish 4.0.3 is vendored under its MIT
+license in src/vendor/EGOROOF_BLOWFISH_LICENSE.md.
